@@ -95,3 +95,19 @@ def test_questions_and_grade_subcommands(tmp_path):
     ans = tmp_path / 'a.json'
     ans.write_text(json.dumps({'answers': [{'id': i, 'answer': 'not shown'} for i in ids]}), encoding='utf-8')
     assert main(['grade', facts, str(ans), '--worklist', str(tmp_path / 'm.json')]) == 1
+
+
+@pytest.mark.parametrize('argv', [
+    ['render', 'no-such-spec.yaml'],
+    ['check', 'no-such-spec.yaml'],
+    ['trace', 'no-such-spec.yaml', 'no-such-facts.yaml'],
+    ['crops', 'no-such-figure.svg'],
+    ['questions', 'no-such-facts.yaml'],
+    ['grade', 'no-such-facts.yaml', 'no-such-answers.json'],
+])
+def test_missing_file_is_one_line_error(argv, tmp_path, monkeypatch, capsys):
+    from archflow.cli import main
+    monkeypatch.chdir(tmp_path)
+    assert main(argv) == 2
+    err = capsys.readouterr().err
+    assert err.startswith('error: no-such-') and 'file not found' in err and 'Traceback' not in err

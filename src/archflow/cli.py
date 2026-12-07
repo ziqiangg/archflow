@@ -78,11 +78,21 @@ def cmd_crops(args):
     return 0
 
 
+def _file_error(ex):
+    """A file named on the command line is missing or unreadable: one line, exit 2."""
+    what = 'file not found' if isinstance(ex, FileNotFoundError) else (ex.strerror or str(ex))
+    print(f'error: {ex.filename or ""}: {what}', file=sys.stderr)
+    return 2
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv and argv[0] in ('questions', 'grade'):
         from importlib import import_module
-        return import_module(f'.{argv[0]}', __package__).main(argv[1:])
+        try:
+            return import_module(f'.{argv[0]}', __package__).main(argv[1:])
+        except OSError as ex:
+            return _file_error(ex)
     ap = argparse.ArgumentParser(prog='archflow', description='Draw architecture component and data flow '
                                                               'diagrams from a YAML spec.')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -120,6 +130,8 @@ def main(argv=None):
     except (SpecError, ThemeError, FlowError, LayoutError) as ex:
         print(f'error: {ex}', file=sys.stderr)
         return 2
+    except OSError as ex:
+        return _file_error(ex)
     except RuntimeError as ex:
         print(f'error: {ex}', file=sys.stderr)
         return 2
