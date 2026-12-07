@@ -4,8 +4,10 @@ Draws architecture "component and data flow" diagrams from a YAML spec, and chec
 the writing and layout rules, a trace that proves every fact from the code is in the figure, and crops
 for visual review. Claude Code skills drive the whole loop on your own project.
 
-This diagram is an example which was built using archflow:
-![Order service example](examples/order-service/order-service.png)
+An example drawn with archflow: an invented order service, from its
+[spec](examples/order-service/spec.yaml) and [facts](examples/order-service/facts.yaml).
+
+![Order service example, drawn with archflow](examples/order-service/order-service.png)
 
 To work on archflow itself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
