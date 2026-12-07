@@ -1,0 +1,12 @@
+settings: {margin: 0}
+columns:
+  - width: 500
+    items: [a, m, b]
+elements:
+  a: {kind: input, title: Order form, width: 500}
+  b: {kind: output, title: Receipt}
+  m: {kind: component, title: Middle, items: [sits in the way], width: 500}
+connectors:
+  - {from: a, to: b, label: order}
+  - {from: a, to: m, label: x}
+  - {from: m, to: b, label: y}

@@ -1,0 +1,336 @@
+# An invented order-tracking service. It exists to show every archflow kind:
+# all box, flow, store, boundary, arrow and tag kinds, N-way decisions, branches to
+# both sides, loops, a merge, a result bus, ports, lanes, a left-to-right flow,
+# relations with every cardinality and a reference across stores.
+archflow: 1
+title: "Order tracking service: one order from checkout to delivery"
+
+tags:
+  writes: {prefix: "writes:", meaning: "the table or store the box adds a row to"}
+  emits: {prefix: "emits:", meaning: "the event the box publishes to Order events"}
+
+parameters:
+  - group: Operator
+    names: [max_cart_lines, approval_limit, review_window_h, max_payment_attempts, status_poll_s, max_notify_attempts]
+  - group: Developer
+    names: [payment_timeout_s, search_top_k, cache_ttl_s, backoff_s, retention_days]
+
+terms:
+  - term: Order line
+    text: "one product (SKU) and its quantity within an order."
+  - term: Shipment
+    text: "the parcel a courier carries for one order, known to the courier by its courier_ref."
+
+columns:
+  - id: stores
+    width: 420
+    items:
+      - {id: findings, beside: fraud_check}
+      - fraud_note
+      - {id: sessions, beside: intake.validate}
+      - product_index
+      - {id: payment_note, beside: intake.charge}
+  - id: intake
+    width: 1150
+    items:
+      - checkout_form
+      - fraud_check
+      - {id: intake, gap: 64}
+      - {row: [accounts_db, orders_db], widths: [2, 3]}
+  - id: tracking
+    width: 980
+    items:
+      - {row: [poll_timer, courier_update]}
+      - tracking
+      - retries
+      - {row: [confirmation, status_page]}
+  - id: outside
+    width: 400
+    items:
+      - payment
+      - courier_api
+      - support
+      - events
+      - status_cache
+      - billing
+      - {id: invoices, gap: 70}
+
+elements:
+  checkout_form:
+    kind: input
+    title: Checkout form
+    items:
+      - "account, cart lines and delivery address"
+      - "at most max_cart_lines lines"
+  fraud_check:
+    kind: control
+    title: Fraud check point
+    checks: "the account and the cart"
+    actions: ["Actions: Block, Hold for review, Pass and record"]
+    tags: {writes: finding}
+  intake:
+    kind: component
+    title: Order intake
+    sub: ["one checkout, as one database transaction"]
+    numbered: true
+    side_width: {left: 230, right: 200}
+    flow:
+      - start: "order passed the Fraud check point"
+      - action: Validate the cart
+        id: validate
+        text:
+          - "every SKU exists and is in stock"
+          - "a missing SKU gets up to search_top_k substitutes from the product index"
+        tech: ["in_stock = quantity <= stock[sku]"]
+      - decision: "cart valid?"
+        branches:
+          - {label: "yes"}
+          - label: "no"
+            side: right
+            result: {title: Refuse the order, text: ["reason: invalid_cart"], then: record}
+      - decision: "total within approval_limit?"
+        branches:
+          - {label: "yes"}
+          - label: "no"
+            side: left
+            result: {title: Hold for review, text: ["a reviewer decides within review_window_h"], then: approved}
+      - decision: "order approved?"
+        id: approved
+        branches:
+          - {label: "yes"}
+          - label: "no"
+            side: right
+            result: {title: Refuse the order, text: ["reason: rejected_in_review"], then: record}
+      - action: Charge the payment
+        id: charge
+        text: ["through the payment provider, within payment_timeout_s", "up to max_payment_attempts tries"]
+        tech: ["charge(order_id, total)"]
+      - decision: "payment result?"
+        branches:
+          - {label: "paid"}
+          - label: "declined"
+            side: right
+            result: {title: Cancel the order, text: ["reason: declined"], then: record}
+          - {label: "timed out: retry", side: left, loop: charge}
+          - label: "out of tries"
+            side: right
+            result: {title: Cancel the order, text: ["reason: payment_timeout"], then: record}
+      - action: Save the order and its order lines
+        id: save
+        tags: {writes: order}
+      - parallel:
+          - - action: Reserve the stock
+              id: reserve
+          - - action: Book the courier
+              id: book
+              tags: {writes: shipment}
+        labels: [stock, courier]
+      - action: Record the outcome
+        id: record
+        text: ["status: placed, refused or cancelled", "the checkout session is deleted"]
+        tags: {emits: order_status}
+  poll_timer:
+    kind: external
+    title: Poll timer
+    items: ["every status_poll_s"]
+  courier_update:
+    kind: input
+    title: Courier status update
+    items: ["courier_ref, state and time"]
+  tracking:
+    kind: component
+    title: Status tracking
+    sub: ["each update pushed by the courier, or polled"]
+    side_width: {left: 190, right: 190}
+    flow:
+      - action: Match the shipment
+        id: match
+        tech: ["SELECT shipment_id FROM shipment", "WHERE courier_ref = :ref"]
+      - decision: "shipment known?"
+        branches:
+          - {label: "yes"}
+          - label: "no"
+            side: right
+            end: {outcome: update dropped, text: ["logged as unknown_ref"]}
+      - control: Status check point
+        id: status_cp
+        checks: "the new state"
+        actions: "Actions: Block, Correct the state, Pass and record"
+      - decision: "check result?"
+        branches:
+          - {label: "passed"}
+          - label: "blocked"
+            side: right
+            end: {outcome: update blocked, text: ["nothing is saved"]}
+          - {label: "corrected", side: left, merge: save_event}
+      - action: Save the status event
+        id: save_event
+        tags: {writes: status_event, emits: status_event}
+      - decision: "courier reports?"
+        branches:
+          - {label: "in transit"}
+          - {label: "lost", side: right, port: to_support}
+          - label: "delivered"
+            side: left
+            result: {title: Close the shipment, text: ["state: delivered"], then: cache}
+          - label: "delayed"
+            side: right
+            result: {title: Note the delay, then: cache}
+      - action: Update the status cache
+        id: cache
+        text: ["latest state per order, for the status page"]
+      - decision: "customer opted in to updates?"
+        branches:
+          - {label: "yes"}
+          - label: "no"
+            side: right
+            end: "no message sent"
+      - action: Send the status email
+        id: notify
+  retries:
+    kind: panel
+    title: Email retries
+    direction: left-to-right
+    flow:
+      - start: send failed
+      - action: Wait backoff_s
+      - decision: "attempts < max_notify_attempts?"
+        branches:
+          - {label: "yes"}
+          - label: "no"
+            side: right
+            end: give up and log
+      - action: Send again
+        id: resend
+  confirmation:
+    kind: output
+    title: Status email
+    items: ["to the customer"]
+  status_page:
+    kind: output
+    title: Order status page
+    items: ["latest state per order"]
+  payment:
+    kind: external
+    title: Payment provider
+    items: ["charges cards, once per key"]
+  fraud_note:
+    kind: note
+    text: ["Block ends the checkout: no order is made.", "Hold for review: a reviewer passes or blocks the order within review_window_h."]
+    about: fraud_check
+  payment_note:
+    kind: note
+    text: ["The order id is the charge key, so a retry never charges twice."]
+    about: intake.charge
+  courier_api:
+    kind: external
+    title: Courier API
+    items: ["books parcels, sends updates"]
+  support:
+    kind: external
+    title: Support desk
+    items: ["opens a lost-parcel case"]
+  events:
+    kind: store
+    store: queue
+    title: Order events
+    scope: "kept retention_days"
+    items: ["order_status {order_id, status}", "status_event {shipment_id, state}"]
+  status_cache:
+    kind: store
+    store: cache
+    title: Status cache
+    items: ["order:{id} -> latest state", "expires after cache_ttl_s"]
+  findings:
+    kind: store
+    store: document
+    title: Fraud findings
+    items: ["{account_id, score, action}"]
+  billing:
+    kind: ref
+    title: "Billing (see Figure 2)"
+  invoices:
+    kind: store
+    store: blob
+    title: Invoice files
+    items: ["invoices/{order_id}.pdf"]
+  sessions:
+    kind: store
+    store: key_value
+    title: Checkout sessions
+    items: ["session:{id} -> cart lines"]
+  product_index:
+    kind: store
+    store: vector
+    title: Product index
+    scope: "rebuilt every night"
+    items: ["sku, title, vector(384)"]
+  orders_db:
+    kind: store
+    store: relational
+    title: Orders
+    scope: "one set of rows per order"
+    sub: ["orders database"]
+    tables:
+      - name: order
+        columns: [{name: order_id, pk: true}, account_id, status, {name: total, type: decimal}]
+      - name: order_line
+        columns: [{name: order_id, pk: true, fk: order.order_id}, {name: line_no, pk: true}, sku, quantity]
+      - name: shipment
+        columns: [{name: shipment_id, pk: true}, {name: order_id, fk: order.order_id}, courier_ref, state]
+      - name: status_event
+        columns: [{name: event_id, pk: true}, {name: shipment_id, fk: shipment.shipment_id}, state, at]
+    relations:
+      - {from: order, to: order_line, card: "1:1..n"}
+      - {from: shipment, to: status_event, card: "1:0..n"}
+      - {from: order, to: shipment, card: "1:0..1"}
+  accounts_db:
+    kind: store
+    store: relational
+    title: Accounts
+    sub: ["accounts database"]
+    tables:
+      - name: account
+        columns: [{name: account_id, pk: true}, email]
+      - name: profile
+        columns: [{name: account_id, pk: true, fk: account.account_id}, display_name]
+      - name: role
+        columns: [{name: role_id, pk: true}, name]
+    relations:
+      - {from: account, to: profile, card: "1:1"}
+      - {from: account, to: role, card: "n:n"}
+
+references:
+  - {from: orders_db.order.account_id, to: accounts_db.account.account_id, card: "n:1"}
+
+boundaries:
+  - {id: cloud, kind: trust, label: "Company cloud account", contains: [service, findings, sessions, product_index, orders_db, accounts_db]}
+  - {id: service, kind: process, label: "Order service", contains: [one_order, tracking, retries]}
+  - {id: one_order, kind: scope, label: "One checkout", contains: [fraud_check, intake]}
+  - {id: partners, kind: network, label: "Partner network", contains: [payment, courier_api]}
+
+connectors:
+  - {from: checkout_form, to: fraud_check, label: "cart and account"}
+  - {from: fraud_check, to: intake, label: "passed order"}
+  - {from: fraud_check, to: findings, kind: create, label: finding}
+  - {from: sessions, to: intake.validate, kind: read, label: cart}
+  - {from: product_index, to: intake.validate, kind: read, label: substitutes}
+  - {from: intake.charge, to: payment, two_way: true, label: "charge and result"}
+  - {from: intake.save, to: orders_db.order, kind: create, label: order}
+  - {from: intake.book, to: courier_api, label: booking}
+  - {from: intake.book, to: orders_db.shipment, kind: create, label: shipment}
+  - {from: intake.record, to: events, async: true, label: order_status}
+  - {from: intake.record, to: sessions, kind: delete, label: session}
+  - {from: poll_timer, to: tracking, kind: control, label: poll}
+  - {from: courier_update, to: tracking, label: update}
+  - {from: orders_db.shipment, to: tracking.match, kind: read, label: shipment}
+  - {from: tracking.save_event, to: orders_db.status_event, kind: create, label: status_event row}
+  - {from: tracking.save_event, to: events, async: true, label: status_event message}
+  - {from: tracking.to_support, to: support, label: "lost parcel"}
+  - {from: tracking.cache, to: status_cache, kind: update, label: "latest state"}
+  - {from: status_cache, to: status_page, kind: read}
+  - {from: tracking.notify, to: confirmation, label: email}
+  - {from: tracking.notify, to: retries, label: "send failed"}
+  - {from: retries, to: confirmation, label: email}
+  - {from: events, to: billing, async: true, label: order_status}
+  - {from: billing, to: invoices, kind: create, label: invoice}

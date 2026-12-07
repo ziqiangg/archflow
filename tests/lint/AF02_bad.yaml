@@ -1,0 +1,8 @@
+columns:
+  - width: 300
+    items: [a, b]
+elements:
+  a: {kind: input, title: Ordersubmissionformwithaverylongunbreakabletitle, width: 200}
+  b: {kind: output, title: Receipt}
+connectors:
+  - {from: a, to: b, label: order}

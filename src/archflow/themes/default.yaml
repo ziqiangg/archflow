@@ -1,0 +1,142 @@
+# archflow default theme. Every value can be overridden per kind in a theme file
+# (see docs/theme-reference.md). Kinds are styled here, never single elements.
+fonts:
+  sans: "Arial, Helvetica, sans-serif"
+  mono: "Consolas, monospace"
+
+colors:
+  dark: "#212529"        # titles and body text
+  muted: "#495057"       # explanatory text and flow labels
+  tech_text: "#343A40"   # text in technical boxes
+  background: "#FFFFFF"
+  halo: "#FFFFFF"        # outline drawn behind late text
+  table_head: "#E9ECEF"
+  table_line: "#ADB5BD"
+  legend_line: "#ADB5BD"
+
+global:
+  spacing: 46            # vertical gap between stacked items
+  gutter: 56             # smallest gap between columns
+  lane: 12               # router grid step and lane spacing
+  margin: 24             # canvas margin
+  aspect: 1.0            # target width / height
+  aspect_tolerance: 0.6  # check warns outside aspect / (1 + t) .. aspect * (1 + t)
+  canvas_width: null     # fixed canvas width, or null for the content width
+  legend: auto           # auto, bottom, right or left
+  legend_width: 420      # width of one legend column
+  direction: top-down    # default flow direction: top-down or left-to-right
+  min_font: 13           # check warns on smaller text
+  min_contrast: 4.5      # WCAG contrast ratio for text
+  min_fill: 0.30         # check warns when boxes cover less of the canvas
+
+# Defaults merged into every kind below.
+defaults:
+  fill: "#FFFFFF"
+  stroke: "#495057"
+  dash: solid            # solid, dashed, dotted, dashdot, or a pattern such as "6 3"
+  width: 2.0
+  radius: 10
+  font: sans
+  font_size: 17
+  title_size: 20
+  text: dark
+
+kinds:
+  # ---- boxes ----
+  input:     {shape: parallelogram, fill: "#EBFBEE", stroke: "#40C057", width: 2.2, radius: 0}
+  component: {shape: rect, fill: "#FFFFFF", stroke: "#495057", width: 2.2, radius: 16, title_size: 21}
+  control:   {shape: gate, fill: "#E7F5FF", stroke: "#228BE6", width: 2.0, radius: 10}
+  output:    {shape: pentagon, fill: "#FFF5F5", stroke: "#FA5252", width: 2.2, radius: 0}
+  external:  {shape: double, fill: "#FFFFFF", stroke: "#495057", width: 1.6, radius: 4}
+  panel:     {shape: rect, fill: "#F8F9FA", stroke: "#868E96", dash: dashdot, width: 2.2, radius: 16, title_size: 21, text: muted}
+  note:      {shape: folded, fill: "#FFF9DB", stroke: "#FAB005", width: 1.4, radius: 0, font_size: 16}
+  ref:       {shape: pill, fill: "#FFFFFF", stroke: "#868E96", width: 1.6, radius: 20}
+  # ---- flow ----
+  action:    {shape: rect, fill: "#F1F3F5", stroke: "#868E96", width: 1.6, radius: 10, font_size: 18}
+  tech:      {shape: rect, fill: "#FFFFFF", stroke: "#CED4DA", width: 1.4, radius: 6, font: mono, font_size: 15, text: tech_text}
+  decision:  {shape: diamond, fill: "#FFF9DB", stroke: "#F08C00", width: 1.8, font_size: 17}
+  result:    {shape: rect, fill: "#FFFFFF", stroke: "#868E96", dash: dashed, width: 1.6, radius: 10}
+  start:     {shape: dot, fill: "#212529", stroke: "#212529"}
+  end:       {shape: bullseye, fill: "#212529", stroke: "#212529"}
+  bar:       {shape: bar, fill: "#212529", stroke: "#212529"}
+  # ---- boundaries ----
+  process:   {shape: frame, fill: "#FCFCFD", stroke: "#868E96", dash: solid, width: 1.6, radius: 18, title_size: 20, text: muted}
+  trust:     {shape: frame, fill: "#FFFBFB", stroke: "#C92A2A", dash: "14 5", width: 2.0, radius: 18, title_size: 20, text: muted}
+  network:   {shape: frame, fill: "#FBFCFF", stroke: "#1864AB", dash: dotted, width: 2.2, radius: 18, title_size: 20, text: muted}
+  scope:     {shape: frame, fill: "#FCFCFD", stroke: "#868E96", dash: dashed, width: 2.0, radius: 18, title_size: 20, text: muted}
+  # ---- stores ----
+  relational: {shape: cylinder, fill: "#F8F9FA", stroke: "#868E96", width: 2.2}
+  key_value:  {shape: cylinder2, fill: "#F8F9FA", stroke: "#868E96", width: 2.2}
+  document:   {shape: page, fill: "#F8F9FA", stroke: "#868E96", width: 2.2}
+  vector:     {shape: cylinder3, fill: "#F8F9FA", stroke: "#868E96", width: 2.2}
+  queue:      {shape: pipe, fill: "#F8F9FA", stroke: "#868E96", width: 2.2}
+  blob:       {shape: stack, fill: "#F8F9FA", stroke: "#868E96", width: 2.2}
+  cache:      {shape: cylinder, fill: "#F8F9FA", stroke: "#868E96", dash: dashed, width: 2.2}
+  # ---- arrows ----
+  data:      {shape: arrow, stroke: "#495057", width: 2.2, head: triangle, head_size: 13}
+  control_flow: {shape: arrow, stroke: "#495057", dash: dashed, width: 2.2, head: triangle, head_size: 13}
+  create:    {shape: arrow, stroke: "#C92A2A", width: 2.2, head: triangle, head_size: 13, word: Create}
+  read:      {shape: arrow, stroke: "#237032", width: 2.2, head: triangle, head_size: 13, word: Read}
+  update:    {shape: arrow, stroke: "#B35900", width: 2.2, head: triangle, head_size: 13, word: Update}
+  delete:    {shape: arrow, stroke: "#A61E4D", width: 2.2, head: triangle, head_size: 13, word: Delete}
+  reference: {shape: arrow, stroke: "#868E96", width: 1.6, head: crow}
+  note_link: {shape: arrow, stroke: "#868E96", dash: dotted, width: 1.6, head: none}
+  async:     {head: open}
+
+# Tag colours, by tag kind. Kinds not listed take colours from tag_palette in order.
+tags:
+  step: "#7048E8"
+tag_palette: ["#7048E8", "#0B7285", "#C2255C", "#5F3DC4", "#1864AB"]
+
+# Default legend wording per kind. A spec renames any of them under `labels:`.
+legend:
+  input: "input from outside the system"
+  component: "component: a flow of actions"
+  control: "control point: checks an item and lists its actions"
+  output: "output"
+  external: "external service or actor, outside the system"
+  panel: "panel: a group of related steps"
+  note: "note"
+  ref: "reference to another figure"
+  action: "action, verb first"
+  tech: "technical detail: code, formula, text sent"
+  decision: "decision, each branch labelled"
+  result: "fixed result"
+  start: "the flow starts here"
+  end: "the flow ends here, with its outcome"
+  bar: "fork or join: flows split or wait for one another"
+  process: "process boundary"
+  trust: "trust boundary"
+  network: "network boundary"
+  scope: "scope boundary"
+  relational: "relational store and its tables"
+  key_value: "key-value store"
+  document: "document store"
+  vector: "vector index"
+  queue: "queue or topic"
+  blob: "blob or file store"
+  cache: "cache"
+  data: "data flow, labelled with what it carries"
+  control_flow: "control flow: a trigger, no data"
+  create: "Create: insert rows"
+  read: "Read: select rows"
+  update: "Update: change rows"
+  delete: "Delete: remove rows"
+  reference: "reference between stores, crow's-foot ends"
+  note_link: "note about the element it points to"
+  async: "open arrowhead: asynchronous message"
+  two_way: "two heads: data flows both ways"
+  crossing: "lines that cross without joining"
+  pk: "underlined column: the table's key"
+  fk: "italic column with ↗: refers to another table"
+  cardinality: "1 : n  one row to many rows (crow's foot on the many end)"
+  port: "the flow leaves the box here"
+
+legend_groups:
+  boxes: Boxes
+  flow: Flow
+  arrows: Arrows
+  stores: Data stores
+  tags: Tags
+  parameters: Named parameters
+  terms: Terms

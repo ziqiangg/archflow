@@ -1,0 +1,8 @@
+columns:
+  - items: [a]
+  - items: [s]
+elements:
+  a: {kind: input, title: Order form}
+  s: {kind: store, store: key_value, title: Sessions, items: ["session -> cart"]}
+connectors:
+  - {from: a, to: s, kind: create, label: session}

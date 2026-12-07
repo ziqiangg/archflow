@@ -1,0 +1,13 @@
+{
+  "skills": [
+    "reviewing-diagrams"
+  ],
+  "query": "Review examples/order-service/order-service.svg for problems.",
+  "files": [],
+  "expected_behavior": [
+    "Runs archflow crops and reads every crop",
+    "Walks the neutral checklist for each crop",
+    "Reports each finding with its crop row and column and the element names",
+    "Does not change files"
+  ]
+}

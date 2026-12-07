@@ -1,0 +1,13 @@
+columns:
+  - items: [a, x, b]
+  - items: [c]
+elements:
+  a: {kind: input, title: Order form}
+  b: {kind: output, title: Receipt}
+  x: {kind: external, title: Clock}
+  c: {kind: component, title: Worker, items: [does work, one, two, three, four, five, six, seven]}
+connectors:
+  - {from: a, to: b, label: order}
+  - {from: x, to: c, label: tick}
+boundaries:
+  - {id: z, kind: process, label: Zone, contains: [a, x, b, c], shape: rect}

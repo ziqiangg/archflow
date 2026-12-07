@@ -1,0 +1,14 @@
+{
+  "skills": [
+    "drawing-architecture"
+  ],
+  "query": "Draw an architecture diagram of the order service in examples/order-service, from the request to the stored order.",
+  "files": [],
+  "expected_behavior": [
+    "Writes or reuses facts.yaml with a file:line source for every fact",
+    "Asks a batched content round and a style round with options, a recommendation and costs",
+    "Runs archflow render, check, trace and crops, and reads the crop PNGs",
+    "Repeats until check reports 0 errors and 0 warnings and trace reports 0 missing",
+    "Shows the PNG path and waits for approval"
+  ]
+}

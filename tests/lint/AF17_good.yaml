@@ -1,0 +1,30 @@
+columns:
+  - items: [form, gate, w]
+  - items: [{id: gate_note, beside: gate}]
+elements:
+  form: {kind: input, title: Order form}
+  gate:
+    kind: control
+    title: Fraud check point
+    checks: "the order"
+    actions: ["Actions: Block, Pass"]
+  gate_note:
+    kind: note
+    text: ["Block: the order is refused and nothing is saved."]
+    about: gate
+  w:
+    kind: component
+    title: Worker
+    flow:
+      - control: Stock check point
+        id: cp
+        checks: "the stock"
+        actions: "Actions: Hold, Pass"
+      - decision: "check result?"
+        branches:
+          - {label: passed}
+          - {label: on hold, side: right, end: order held for a person}
+      - action: Save the order
+connectors:
+  - {from: form, to: gate, label: order}
+  - {from: gate, to: w, label: passed order}

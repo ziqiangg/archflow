@@ -1,0 +1,70 @@
+# Facts the order-service figure must show. The service and its source files are
+# invented for this example; the file:line sources show the format a real trace uses.
+facts:
+  - id: F01
+    fact: An order passes the Fraud check point before intake starts.
+    source: orders/checkout.py:31
+    expect: ["Fraud check point", "Block, Hold for review, Pass and record"]
+  - id: F02
+    fact: The fraud check point writes a finding for every order it sees.
+    source: orders/fraud.py:58
+    expect: ["writes", "finding"]
+    in: fraud_check
+  - id: F03
+    fact: A cart is valid only when every SKU exists and is in stock.
+    source: orders/intake.py:40
+    expect: ["every SKU exists and is in stock", "in_stock = quantity <= stock[sku]"]
+  - id: F04
+    fact: A missing SKU gets substitutes from the product index, at most search_top_k.
+    source: orders/intake.py:47
+    expect: ["search_top_k", "product index"]
+  - id: F05
+    fact: Orders above approval_limit wait for a reviewer before payment.
+    source: orders/intake.py:62
+    expect: ["approval_limit", "Hold for review", "review_window_h"]
+  - id: F06
+    fact: A payment that times out is retried, up to max_payment_attempts tries.
+    source: orders/payment.py:19
+    expect: ["timed out", "max_payment_attempts"]
+  - id: F07
+    fact: The order id is the charge key, so a retry never charges twice.
+    source: orders/payment.py:24
+    expect: ["charge key", "never charges twice"]
+  - id: F08
+    fact: Refused and cancelled orders are recorded like placed ones.
+    source: orders/intake.py:88
+    expect: ["Refuse the order", "Cancel the order", "placed, refused or cancelled"]
+    question: "Which outcomes besides placing an order end intake, and how is each recorded?"
+  - id: F09
+    fact: Stock is reserved and the courier booked at the same time.
+    source: orders/intake.py:95
+    expect: ["Reserve the stock", "Book the courier"]
+    question: "Which two steps run at the same time after payment?"
+  - id: F10
+    fact: Recording the outcome deletes the checkout session.
+    source: orders/intake.py:104
+    expect: ["the checkout session is deleted"]
+    question: "What happens to the checkout session when the outcome is recorded?"
+  - id: F11
+    fact: A courier update for an unknown shipment is dropped and logged.
+    source: tracking/updates.py:33
+    expect: ["update dropped", "unknown_ref"]
+    question: "What happens to a courier update for a shipment the service does not know, and which counter moves?"
+  - id: F12
+    fact: A lost parcel goes to the support desk.
+    source: tracking/updates.py:51
+    expect: ["lost", "to_support"]
+  - id: F13
+    fact: A failed status email is sent again after backoff_s, at most max_notify_attempts times.
+    source: tracking/notify.py:12
+    expect: ["backoff_s", "max_notify_attempts", "give up and log"]
+  - id: F14
+    fact: Status cache entries expire after cache_ttl_s.
+    source: tracking/cache.py:8
+    expect: ["expires after cache_ttl_s"]
+    question: "How long does a status cache entry live?"
+  - id: F15
+    fact: An order has one or more order lines, keyed by order and line number.
+    source: orders/schema.sql:12
+    expect: ["order_line", "line_no"]
+    question: "Which table holds the lines of an order, and which column numbers them?"

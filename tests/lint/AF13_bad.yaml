@@ -1,0 +1,8 @@
+columns:
+  - items: [a]
+  - items: [b]
+elements:
+  a: {kind: input, title: Order form}
+  b: {kind: output, title: Receipt}
+connectors:
+  - {from: a, to: b, label: "the whole order with every line, its prices, the delivery address, the account details and the notes"}

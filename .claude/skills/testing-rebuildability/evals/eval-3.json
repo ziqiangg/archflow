@@ -1,0 +1,11 @@
+{
+  "skills": [
+    "testing-rebuildability"
+  ],
+  "query": "trace passes, is that enough?",
+  "files": [],
+  "expected_behavior": [
+    "Explains that trace only proves the text is present, not that a reader can follow it",
+    "Recommends and runs the layer 2 blind test"
+  ]
+}

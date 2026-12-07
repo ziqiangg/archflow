@@ -1,0 +1,8 @@
+columns:
+  - width: 1000
+    items: [a, b]
+elements:
+  a: {kind: input, title: Order form}
+  b: {kind: output, title: Receipt}
+connectors:
+  - {from: a, to: b, label: order}

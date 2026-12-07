@@ -1,0 +1,35 @@
+columns:
+  - items: [n0, n1, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, n12, n13, n14, n15]
+elements:
+  n0: {kind: external, title: Step 0}
+  n1: {kind: external, title: Step 1}
+  n2: {kind: external, title: Step 2}
+  n3: {kind: external, title: Step 3}
+  n4: {kind: external, title: Step 4}
+  n5: {kind: external, title: Step 5}
+  n6: {kind: external, title: Step 6}
+  n7: {kind: external, title: Step 7}
+  n8: {kind: external, title: Step 8}
+  n9: {kind: external, title: Step 9}
+  n10: {kind: external, title: Step 10}
+  n11: {kind: external, title: Step 11}
+  n12: {kind: external, title: Step 12}
+  n13: {kind: external, title: Step 13}
+  n14: {kind: external, title: Step 14}
+  n15: {kind: external, title: Step 15}
+connectors:
+  - {from: n0, to: n1, label: next}
+  - {from: n1, to: n2, label: next}
+  - {from: n2, to: n3, label: next}
+  - {from: n3, to: n4, label: next}
+  - {from: n4, to: n5, label: next}
+  - {from: n5, to: n6, label: next}
+  - {from: n6, to: n7, label: next}
+  - {from: n7, to: n8, label: next}
+  - {from: n8, to: n9, label: next}
+  - {from: n9, to: n10, label: next}
+  - {from: n10, to: n11, label: next}
+  - {from: n11, to: n12, label: next}
+  - {from: n12, to: n13, label: next}
+  - {from: n13, to: n14, label: next}
+  - {from: n14, to: n15, label: next}

@@ -1,0 +1,10 @@
+columns:
+  - items: [a, b]
+  - items: [c]
+elements:
+  a: {kind: input, title: Order form}
+  b: {kind: output, title: Receipt}
+  c: {kind: external, title: Clock}
+connectors:
+  - {from: a, to: b, label: order}
+  - {from: c, to: b, label: tick}

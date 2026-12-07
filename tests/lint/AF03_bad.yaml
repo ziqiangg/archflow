@@ -1,0 +1,20 @@
+columns:
+  - width: 700
+    items: [a, w, b]
+elements:
+  a: {kind: input, title: Order form}
+  b: {kind: output, title: Receipt}
+  w:
+    kind: component
+    title: Worker
+    flow:
+      - action: Take the order
+      - decision: "order valid?"
+        branches:
+          - {label: "yes"}
+          - {label: "no", side: right, port: rejected}
+      - action: Store the order
+connectors:
+  - {from: a, to: b, label: order}
+  - {from: a, to: w, label: order}
+  - {from: w, to: b, label: stored}

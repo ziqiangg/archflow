@@ -1,0 +1,11 @@
+columns:
+  - items: [a, b]
+elements:
+  a: {kind: input, title: Order form}
+  b: {kind: output, title: Receipt}
+connectors:
+  - {from: a, to: b, label: order}
+labels:
+  decision: question
+parameters:
+  - {group: Operator, names: [max_lines]}

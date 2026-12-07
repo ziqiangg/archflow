@@ -1,0 +1,12 @@
+{
+  "skills": [
+    "testing-rebuildability"
+  ],
+  "query": "Run the blind test on my diagram.",
+  "files": [],
+  "expected_behavior": [
+    "Locates the PNG and facts.yaml or asks for them",
+    "Keeps the answering agent blind to the spec and the code",
+    "Turns each missed fact into a suggested figure fix"
+  ]
+}

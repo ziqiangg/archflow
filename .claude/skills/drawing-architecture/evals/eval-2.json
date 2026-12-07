@@ -1,0 +1,13 @@
+{
+  "skills": [
+    "drawing-architecture"
+  ],
+  "query": "Make a data flow figure of how this CLI turns a YAML spec into an SVG, good enough that someone could rebuild it.",
+  "files": [],
+  "expected_behavior": [
+    "Traces facts from src/archflow with file:line sources before writing the spec",
+    "Uses flow steps with decisions that name settings, not values",
+    "Runs the rebuild test via the testing-rebuildability skill",
+    "Fixes findings in the spec, never by editing the SVG"
+  ]
+}

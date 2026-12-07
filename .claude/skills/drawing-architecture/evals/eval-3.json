@@ -1,0 +1,13 @@
+{
+  "skills": [
+    "drawing-architecture"
+  ],
+  "query": "Our figure has arrows crossing labels and check says AF13. Fix it.",
+  "files": [],
+  "expected_behavior": [
+    "Runs archflow check and reads the AF13 finding's location",
+    "Changes the spec (label text, element order or via hint) rather than the SVG",
+    "Re-renders and re-checks until AF13 is gone",
+    "Reviews the affected crop to confirm"
+  ]
+}

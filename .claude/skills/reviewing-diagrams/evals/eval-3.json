@@ -1,0 +1,12 @@
+{
+  "skills": [
+    "reviewing-diagrams"
+  ],
+  "query": "Before I send this diagram to the team, check it once more.",
+  "files": [],
+  "expected_behavior": [
+    "Runs archflow check and trace when the spec and facts exist",
+    "Runs crops and the checklist",
+    "Reports 'no findings' only when every checklist item passed in every crop"
+  ]
+}

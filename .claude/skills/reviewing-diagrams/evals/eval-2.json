@@ -1,0 +1,12 @@
+{
+  "skills": [
+    "reviewing-diagrams"
+  ],
+  "query": "Is this figure readable? figure.png",
+  "files": [],
+  "expected_behavior": [
+    "Asks for or finds the SVG, or crops the PNG regions",
+    "Checks text overlap, arrows through boxes, missing arrowheads and where each result goes",
+    "Lists findings by location with a suggested spec fix"
+  ]
+}

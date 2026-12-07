@@ -1,0 +1,8 @@
+theme: AF11_theme.yaml
+columns:
+  - items: [a, b]
+elements:
+  a: {kind: input, title: Order form}
+  b: {kind: output, title: Receipt}
+connectors:
+  - {from: a, to: b, label: order}
