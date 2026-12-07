@@ -6,7 +6,7 @@ allowed-tools: Bash(archflow *) Read Glob Grep
 
 # Reviewing a diagram
 
-Use this skill inside the archflow repo: it runs the repo's `archflow` command.
+Needs the `archflow` command (see the README's setup). If `archflow --help` fails, stop and ask the user to install it.
 
 This skill reads and reports. It changes no file.
 

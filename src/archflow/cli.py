@@ -1,4 +1,4 @@
-"""archflow command line: render, check, trace, crops."""
+"""archflow command line: render, check, trace, crops, questions, grade."""
 import argparse
 import os
 import sys
@@ -79,6 +79,10 @@ def cmd_crops(args):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv and argv[0] in ('questions', 'grade'):
+        from importlib import import_module
+        return import_module(f'.{argv[0]}', __package__).main(argv[1:])
     ap = argparse.ArgumentParser(prog='archflow', description='Draw architecture component and data flow '
                                                               'diagrams from a YAML spec.')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -107,6 +111,9 @@ def main(argv=None):
     k.add_argument('--scale', type=float, default=1.5)
     k.add_argument('--theme')
     k.set_defaults(fn=cmd_crops)
+    for name, help_ in (('questions', 'write the blind-test questions for a facts file'),
+                        ('grade', 'grade blind-test answers against a facts file')):
+        sub.add_parser(name, help=help_ + f' (archflow {name} --help)')
     args = ap.parse_args(argv)
     try:
         return args.fn(args)

@@ -1,6 +1,6 @@
 """Write the blind-test questions for a facts file.
 
-Usage: python questions.py facts.yaml [-o questions.json]
+Usage: archflow questions facts.yaml [-o questions.json]
 
 Each fact becomes one question: its `question` key when given, otherwise the
 `fact` sentence with every `expect` phrase replaced by ____. A fact whose
@@ -52,7 +52,7 @@ def make_questions(facts):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(prog='archflow questions')
     ap.add_argument('facts')
     ap.add_argument('-o', '--out', default='questions.json')
     a = ap.parse_args(argv)

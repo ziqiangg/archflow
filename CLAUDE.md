@@ -6,7 +6,7 @@ Each rule is checkable; the command in brackets checks it.
 
 - Python 3.11+. The only runtime dependency is pyyaml; playwright is the `png` extra; pytest is `dev`.
 - Modules live in `src/archflow/`, one concern each: textfit, theme, svg, spec, blocks, node, store,
-  flow, flow_lr, layout, route, legend, render, check, trace, cli.
+  flow, flow_lr, layout, route, legend, render, check, trace, questions, grade, cli.
 - Spec errors name the YAML path of the bad value. [pytest tests/test_spec.py]
 - Measure, then place: draw an element on a scratch canvas at (0, 0), then shift it into place.
 - Text that must stay readable goes in the late halo layer, drawn last.
@@ -31,14 +31,18 @@ Each rule is checkable; the command in brackets checks it.
   in the repo.
 - Every fact in facts.yaml carries `source: file:line`. [archflow trace]
 - One home per fact: kinds and keys in spec-reference.md, theme keys in theme-reference.md, rules in
-  style-guide.md. README links to them and does not repeat them.
+  style-guide.md. README (using archflow) and CONTRIBUTING.md (changing it) link to them and do not
+  repeat them.
 
 ## Skills
 
 - Frontmatter has only name, description and allowed-tools. Names are gerund, lowercase, hyphenated.
 - Descriptions are third person and at most 1,024 characters. SKILL.md stays under 500 lines.
 - References sit one level below SKILL.md; any over 100 lines starts with a table of contents.
-- Paths use forward slashes. Scripts run via `${CLAUDE_SKILL_DIR}`.
+- Skills live in `skills/<name>/` and ship as the plugin in `.claude-plugin/`; they run in the
+  user's project, not in this repo. [claude plugin validate .]
+- Paths use forward slashes. Skills call the `archflow` command, never a script by path, and point
+  at docs as `${CLAUDE_PLUGIN_ROOT}/docs/<file>`.
 - Each skill has a copyable checklist, a check-fix-repeat loop and three eval prompts in `evals/`.
 
 ## Git

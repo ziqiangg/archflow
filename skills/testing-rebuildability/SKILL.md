@@ -1,12 +1,12 @@
 ---
 name: testing-rebuildability
 description: Tests whether an architecture diagram lets a reader rebuild the system. Layer 1 runs archflow trace to prove every traced fact is in the spec text. Layer 2 gives a fresh agent only the rendered PNG and questions made from facts.yaml, grades the answers by exact phrases, has a separate grader agent judge the misses by meaning, and lists every lost fact. Use after drawing or changing an archflow diagram, or when the user asks whether a figure is complete, rebuildable or good enough to hand over.
-allowed-tools: Bash(archflow *) Bash(python "${CLAUDE_SKILL_DIR}/scripts/questions.py" *) Bash(python "${CLAUDE_SKILL_DIR}/scripts/grade.py" *) Read Write Glob Grep Agent
+allowed-tools: Bash(archflow *) Read Write Glob Grep Agent
 ---
 
 # Testing rebuildability
 
-Use this skill inside the archflow repo: it runs the `archflow` command and links to the repo's docs.
+Needs the `archflow` command (see the README's setup). If `archflow --help` fails, stop and ask the user to install it.
 
 Copy this checklist and tick it as you go:
 
@@ -31,7 +31,7 @@ run again. Layer 1 proves the words are present, not that a reader can follow th
 ## 2. Questions
 
 ```
-python "${CLAUDE_SKILL_DIR}/scripts/questions.py" facts.yaml -o questions.json
+archflow questions facts.yaml -o questions.json
 ```
 
 Each fact becomes a question: its `question` key, or the fact sentence with the `expect` phrases
@@ -42,13 +42,13 @@ blanked. The script reports facts that need a `question` key; add one and run it
 Start a fresh agent. Give it only the PNG path and `questions.json`. Never give it the spec, facts.yaml,
 the code or your own notes. The prompt is in [references/blind-prompt.md](references/blind-prompt.md).
 It writes `answers.json` in the one form both scripts use:
-`{"answers": [{"id": "F01", "answer": "..."}]}`. (`grade.py` also reads a plain `{"F01": "..."}`
+`{"answers": [{"id": "F01", "answer": "..."}]}`. (`archflow grade` also reads a plain `{"F01": "..."}`
 mapping and ignores any other key, such as an outline.)
 
 ## 4. Exact pass
 
 ```
-python "${CLAUDE_SKILL_DIR}/scripts/grade.py" facts.yaml answers.json --pass 0.9 --worklist misses.json
+archflow grade facts.yaml answers.json --pass 0.9 --worklist misses.json
 ```
 
 It prints each answer that lacks an expected phrase, the exact score, and writes those misses to
@@ -72,7 +72,7 @@ one entry per miss. Open no other file. Then reply "done".
 Then merge:
 
 ```
-python "${CLAUDE_SKILL_DIR}/scripts/grade.py" facts.yaml answers.json --merge verdicts.json --pass 0.9
+archflow grade facts.yaml answers.json --merge verdicts.json --pass 0.9
 ```
 
 It prints each miss with its verdict and reason, the exact score and the final score. A miss with no

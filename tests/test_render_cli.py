@@ -81,3 +81,17 @@ def test_png_and_crops(tmp_path):
     assert png.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n'
     assert main(['crops', str(tmp_path / 'o.svg'), '--out', str(tmp_path / 'c'), '--rows', '2', '--cols', '2']) == 0
     assert len(os.listdir(tmp_path / 'c')) == 4
+
+
+def test_questions_and_grade_subcommands(tmp_path):
+    from archflow.cli import main
+    import json
+    import os
+    from conftest import EXAMPLE
+    facts = os.path.join(EXAMPLE, 'facts.yaml')
+    q = tmp_path / 'q.json'
+    assert main(['questions', facts, '-o', str(q)]) == 0
+    ids = [x['id'] for x in json.loads(q.read_text(encoding='utf-8'))]
+    ans = tmp_path / 'a.json'
+    ans.write_text(json.dumps({'answers': [{'id': i, 'answer': 'not shown'} for i in ids]}), encoding='utf-8')
+    assert main(['grade', facts, str(ans), '--worklist', str(tmp_path / 'm.json')]) == 1

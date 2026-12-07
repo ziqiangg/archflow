@@ -1,6 +1,6 @@
 # Blind agent prompt
 
-Fill in the two paths and send this as the whole prompt. Add nothing else.
+Fill in the three paths and send this as the whole prompt. Add nothing else.
 
 ```
 You are rebuilding a software system from its architecture diagram alone.

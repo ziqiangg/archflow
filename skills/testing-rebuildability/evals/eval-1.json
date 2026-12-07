@@ -6,8 +6,8 @@
   "files": [],
   "expected_behavior": [
     "Runs archflow trace on spec.yaml and facts.yaml first",
-    "Generates questions with scripts/questions.py from facts.yaml",
+    "Generates questions with archflow questions from facts.yaml",
     "Gives a fresh agent only the PNG and the questions, not the spec, facts or code",
-    "Grades the answers with scripts/grade.py, has a separate grader agent judge the misses by meaning, merges the verdicts and reports the final score and each lost fact"
+    "Grades the answers with archflow grade, has a separate grader agent judge the misses by meaning, merges the verdicts and reports the final score and each lost fact"
   ]
 }

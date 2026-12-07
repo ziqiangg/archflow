@@ -1,0 +1,14 @@
+{
+  "name": "archflow",
+  "description": "archflow: draw architecture diagrams from YAML, with Claude Code skills",
+  "owner": {
+    "name": "archflow contributors"
+  },
+  "plugins": [
+    {
+      "name": "archflow",
+      "source": "./",
+      "description": "Skills for drawing, reviewing and rebuild-testing architecture diagrams with the archflow command"
+    }
+  ]
+}

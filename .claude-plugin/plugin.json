@@ -1,0 +1,10 @@
+{
+  "name": "archflow",
+  "description": "Skills for drawing, reviewing and rebuild-testing architecture diagrams with the archflow command",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": "https://github.com/ziqiangg/archflow",
+  "author": {
+    "name": "archflow contributors"
+  }
+}

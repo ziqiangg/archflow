@@ -6,7 +6,7 @@ allowed-tools: Bash(archflow *) Read Write Edit Glob Grep
 
 # Drawing an architecture diagram
 
-Use this skill inside the archflow repo: it runs the `archflow` command and links to the repo's docs.
+Needs the `archflow` command (see the README's setup). If `archflow --help` fails, stop and ask the user to install it.
 
 The goal: a figure from which an independent reader could rebuild the system. Every box, arrow and
 label traces to a line of code.
@@ -29,7 +29,7 @@ Copy this checklist into your reply and tick it as you go:
 Read the code the figure covers. Write `facts.yaml` next to the spec, one fact per behaviour a reader
 must recover: each input, step, decision and its branches, store and its tables, limit, retry, and
 where every result goes. Each fact gets `source: path/file.py:line` and `expect:` phrases the figure
-must contain. Format: [docs/spec-reference.md](../../../docs/spec-reference.md#facts-file-for-trace).
+must contain. Format: the "Facts file for trace" section of `${CLAUDE_PLUGIN_ROOT}/docs/spec-reference.md`.
 
 Re-open each cited line before you rely on it. Never cite a line you have not read.
 
@@ -40,15 +40,15 @@ the cost of each. The question bank is in [references/rounds.md](references/roun
 
 ## 4. Write the spec
 
-Start from `examples/order-service/spec.yaml`. Rules:
+Start from `${CLAUDE_PLUGIN_ROOT}/examples/order-service/spec.yaml`. Rules:
 - Place stores with `beside:` next to the step that uses them.
 - Decisions name settings, never values. List each setting under `parameters`.
 - Arrows point the way data moves. CRUD arrows use `kind: create|read|update|delete`.
 - Use every variant the code has: N-way decisions, loops, merges, a result bus, lanes, ports.
 - Keep the canvas near square: balance column heights.
 
-Keys and kinds: [docs/spec-reference.md](../../../docs/spec-reference.md).
-Writing rules: [docs/style-guide.md](../../../docs/style-guide.md).
+Keys and kinds: `${CLAUDE_PLUGIN_ROOT}/docs/spec-reference.md`.
+Writing rules: `${CLAUDE_PLUGIN_ROOT}/docs/style-guide.md`.
 
 ## 5 and 6. Render, check, fix, repeat
 

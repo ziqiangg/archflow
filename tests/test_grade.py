@@ -6,9 +6,7 @@ import pytest
 
 from conftest import ROOT, EXAMPLE
 
-sys.path.insert(0, os.path.join(ROOT, '.claude', 'skills', 'testing-rebuildability', 'scripts'))
-import grade  # noqa: E402
-import questions  # noqa: E402
+from archflow import grade, questions  # noqa: E402
 
 FACTS = os.path.join(EXAMPLE, 'facts.yaml')
 FACT_LIST = [

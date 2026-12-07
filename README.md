@@ -2,31 +2,52 @@
 
 Draws architecture "component and data flow" diagrams from a YAML spec, and checks them: a linter for
 the writing and layout rules, a trace that proves every fact from the code is in the figure, and crops
-for visual review.
+for visual review. Claude Code skills drive the whole loop on your own project.
 
 ![Order service example](examples/order-service/order-service.png)
 
-## Setup
+To work on archflow itself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Needs Python 3.11 or later. PNG output and crops need Google Chrome or Microsoft Edge installed.
+## Install
+
+You need Python 3.11 or later, and Google Chrome or Microsoft Edge for PNG output and crops. You do
+not clone this repo: install the command, then the Claude Code skills.
+
+1. Install the `archflow` command, isolated from your project's own packages, with
+   [pipx](https://pipx.pypa.io) or [uv](https://docs.astral.sh/uv/):
+
+   ```
+   pipx install "archflow[png] @ git+https://github.com/ziqiangg/archflow"
+   # or
+   uv tool install "archflow[png] @ git+https://github.com/ziqiangg/archflow"
+   ```
+
+   Check it with `archflow --help`. The `png` extra adds playwright, which drives your installed
+   Chrome or Edge, so no browser download is needed.
+
+2. Install the skills in Claude Code:
+
+   ```
+   /plugin marketplace add ziqiangg/archflow
+   /plugin install archflow@archflow
+   ```
+
+   This adds three skills: `drawing-architecture`, `reviewing-diagrams` and `testing-rebuildability`.
+
+## Use it on your project
+
+Open Claude Code in your project and ask, for example, "draw the architecture of the order service in
+this repo". The drawing skill traces facts from your code into a `facts.yaml`, asks you about scope
+and style, writes the spec, renders it, lints it, reviews the crops and runs the rebuild test. Your
+spec and figures stay in your project.
+
+You can also run the command yourself:
 
 ```
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-source .venv/bin/activate       # macOS, Linux
-pip install -e ".[png,dev]"
-```
-
-`pyyaml` is the only runtime dependency. The `png` extra adds playwright, which drives your installed
-Chrome or Edge, so no browser download is needed. The `dev` extra adds pytest.
-
-## Usage
-
-```
-archflow render examples/order-service/spec.yaml -o out.svg --png out.png
-archflow check  examples/order-service/spec.yaml
-archflow trace  examples/order-service/spec.yaml examples/order-service/facts.yaml
-archflow crops  out.svg --out crops --rows 3 --cols 3
+archflow render diagram.yaml -o diagram.svg --png diagram.png
+archflow check  diagram.yaml
+archflow trace  diagram.yaml facts.yaml
+archflow crops  diagram.svg --out crops --rows 3 --cols 3
 ```
 
 | Command | Does | Exit code |
@@ -35,6 +56,8 @@ archflow crops  out.svg --out crops --rows 3 --cols 3
 | `check spec [--strict]` | lints the spec and its layout (rules AF01 to AF17) | 1 on errors, or on warnings with `--strict` |
 | `trace spec facts [-v]` | checks every fact in facts.yaml appears in the spec | 1 when a fact is missing |
 | `crops svg [--out dir] [--rows n] [--cols n] [--scale n]` | screenshots overlapping tiles | 0 |
+| `questions facts [-o json]` | writes the blind rebuild-test questions | 0 |
+| `grade facts answers [--worklist json] [--merge json] [--pass x]` | grades the blind answers | 1 below the pass mark |
 
 Spec errors name the YAML path, such as `connectors[3].to: "s.missing" is not a table of s`.
 
@@ -45,19 +68,16 @@ Spec errors name the YAML path, such as `connectors[3].to: "s.missing" is not a 
 - [docs/style-guide.md](docs/style-guide.md): the writing and layout rules `check` enforces.
 - [examples/order-service](examples/order-service): a spec that uses every kind, with its facts file.
 
-## Claude Code skills
-
-`.claude/skills/` holds three skills: `drawing-architecture` (facts to finished figure),
-`reviewing-diagrams` (crop review) and `testing-rebuildability` (trace plus a blind rebuild test).
-
-## Tests
+## Update or remove
 
 ```
-pytest
-```
+pipx upgrade archflow                  # or: uv tool upgrade archflow
+claude plugin marketplace update archflow
+claude plugin update archflow@archflow
 
-The golden test compares the example's SVG byte for byte. After an intended change to the output,
-regenerate it with `ARCHFLOW_UPDATE_GOLDEN=1 pytest`, then re-render the example.
+pipx uninstall archflow                # or: uv tool uninstall archflow
+claude plugin uninstall archflow@archflow
+```
 
 ## Licence
 

@@ -1,8 +1,8 @@
 """Grade blind-test answers against a facts file.
 
 Usage:
-  python grade.py facts.yaml answers.json [--pass 0.9] [--worklist misses.json]
-  python grade.py facts.yaml answers.json --merge verdicts.json [--pass 0.9]
+  archflow grade facts.yaml answers.json [--pass 0.9] [--worklist misses.json]
+  archflow grade facts.yaml answers.json --merge verdicts.json [--pass 0.9]
 
 answers.json is the blind agent's file. The form questions.py asks for is
   {"answers": [{"id": "F01", "answer": "..."}, ...]}
@@ -29,7 +29,7 @@ import sys
 
 import yaml
 
-from questions import graded_phrases
+from .questions import graded_phrases
 
 VERDICTS = ('recovered', 'lost')
 
@@ -102,7 +102,7 @@ def merge(facts, missed, verdicts):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(prog='archflow grade')
     ap.add_argument('facts')
     ap.add_argument('answers')
     ap.add_argument('--pass', dest='threshold', type=float, default=0.9)
